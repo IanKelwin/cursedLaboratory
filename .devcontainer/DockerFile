@@ -1,0 +1,32 @@
+FROM mcr.microsoft.com/devcontainers/base:ubuntu24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    pkg-config \
+    libssl-dev \
+    ca-certificates \
+    curl \
+    wget \
+    unzip \
+    zip \
+    jq \
+    ripgrep \
+    fd-find \
+    fzf \
+    tree \
+    tmux \
+    openssh-client \
+    software-properties-common \
+    python3 \
+    python3-dev \
+    python3-venv \
+    emacs-nox \
+    elixir \
+    && ln -s /usr/bin/fdfind /usr/local/bin/fd \
+    && add-apt-repository -y ppa:maveonair/helix-editor \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends helix \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*

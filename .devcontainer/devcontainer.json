@@ -1,0 +1,23 @@
+{
+  "name": "CursedLaboratory",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "installMaven": true
+    },
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "22"
+    }
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "echo 'Laboratorio pronto!'",
+  "forwardPorts": [],
+  "shutdownAction": "stopContainer"
+}
