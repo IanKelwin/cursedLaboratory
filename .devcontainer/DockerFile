@@ -1,5 +1,9 @@
+
 FROM mcr.microsoft.com/devcontainers/base:ubuntu24.04
 
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Ferramentas do sistema
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
@@ -23,15 +27,33 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     emacs-nox \
     elixir \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
-    && add-apt-repository -y ppa:maveonair/helix-editor \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends helix \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN sudo apt-get update && \
-    sudo apt-get install -y emacs
-
 # Helix
-# Instalação via Homebrew, caso o Brew esteja configurado.
-RUN brew install helix
+RUN curl -fsSL \
+    https://github.com/helix-editor/helix/releases/latest/download/helix-x86_64-linux.tar.xz \
+    -o /tmp/helix.tar.xz \
+    && mkdir -p /tmp/helix \
+    && tar -xJf /tmp/helix.tar.xz -C /tmp/helix --strip-components=1 \
+    && install -m 755 /tmp/helix/hx /usr/local/bin/hx \
+    && mkdir -p /usr/local/lib/helix \
+    && cp -r /tmp/helix/runtime /usr/local/lib/helix/runtime \
+    && rm -rf /tmp/helix /tmp/helix.tar.xz
+
+ENV HELIX_RUNTIME=/usr/local/lib/helix/runtime
+
+# SDKMAN
+USER vscode
+
+RUN curl -s "https://get.sdkman.io?ci=true&rcupdate=false" | bash
+
+ENV SDKMAN_DIR=/home/vscode/.sdkman
+
+# Inicialização para Bash e Zsh
+RUN echo '[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"' >> /home/vscode/.bashrc \
+    && echo '[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"' >> /home/vscode/.zshrc
+
+USER root
+
+ENV DEBIAN_FRONTEND=
