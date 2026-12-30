@@ -28,3 +28,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get install -y --no-install-recommends helix \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+RUN sudo apt-get update && \
+    sudo apt-get install -y emacs
+
+# Helix
+# Instalação via Homebrew, caso o Brew esteja configurado.
+RUN brew install helix
