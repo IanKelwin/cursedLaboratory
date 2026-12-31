@@ -1,7 +1,7 @@
 {
   "name": "My Development Environment",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "DockerFile"
   },
   "features": {},
   "customizations": {
