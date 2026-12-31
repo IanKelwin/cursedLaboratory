@@ -1,53 +1,89 @@
+# ==================================================
+# Base: Ubuntu 24.04 LTS
+# GitHub Codespaces / Dev Containers
+# ==================================================
+
 FROM mcr.microsoft.com/devcontainers/base:ubuntu24.04
 
-ENV DEBIAN_FRONTEND=noninteractive
+# ==================================================
+# Ambiente
+# ==================================================
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    TZ=America/Bahia
+
+USER root
 
 # ==================================================
 # Ferramentas do sistema
 # ==================================================
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    pkg-config \
-    libssl-dev \
-    ca-certificates \
-    curl \
-    wget \
-    unzip \
-    zip \
-    jq \
-    ripgrep \
-    fd-find \
-    fzf \
-    tree \
-    tmux \
-    openssh-client \
-    openssh-server \
-    software-properties-common \
-    python3 \
-    python3-dev \
-    python3-venv \
-    emacs-nox \
-    elixir \
-    && ln -s /usr/bin/fdfind /usr/local/bin/fd \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        pkg-config \
+        libssl-dev \
+        libffi-dev \
+        ca-certificates \
+        curl \
+        wget \
+        git \
+        gnupg \
+        unzip \
+        zip \
+        tar \
+        gzip \
+        xz-utils \
+        jq \
+        ripgrep \
+        fd-find \
+        fzf \
+        tree \
+        tmux \
+        openssh-client \
+        openssh-server \
+        software-properties-common \
+        python3 \
+        python3-pip \
+        python3-dev \
+        python3-venv \
+        emacs-nox \
+        elixir \
+        zsh \
+        locales \
+        tzdata \
+    && locale-gen C.UTF-8 \
+    && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
+    && ssh-keygen -A \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
 # ==================================================
-# Helix
+# Helix Editor
 # ==================================================
 
 ARG HELIX_VERSION=25.07.1
+ARG TARGETARCH
 
-RUN curl -fL \
-    "https://github.com/helix-editor/helix/releases/download/${HELIX_VERSION}/helix-${HELIX_VERSION}-x86_64-linux.tar.xz" \
-    -o /tmp/helix.tar.xz \
-    && mkdir -p /opt/helix \
-    && tar -xJf /tmp/helix.tar.xz \
+RUN set -eux; \
+    case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
+        amd64) HELIX_ARCH="x86_64" ;; \
+        arm64) HELIX_ARCH="aarch64" ;; \
+        *) echo "Unsupported architecture" >&2; exit 1 ;; \
+    esac; \
+    curl -fSL --retry 3 \
+        "https://github.com/helix-editor/helix/releases/download/${HELIX_VERSION}/helix-${HELIX_VERSION}-${HELIX_ARCH}-linux.tar.xz" \
+        -o /tmp/helix.tar.xz; \
+    mkdir -p /opt/helix; \
+    tar -xJf /tmp/helix.tar.xz \
         --strip-components=1 \
-        -C /opt/helix \
-    && ln -s /opt/helix/hx /usr/local/bin/hx \
-    && rm /tmp/helix.tar.xz
+        -C /opt/helix; \
+    ln -sf /opt/helix/hx /usr/local/bin/hx; \
+    rm -f /tmp/helix.tar.xz; \
+    hx --version
 
 ENV HELIX_RUNTIME=/opt/helix/runtime
 
@@ -59,13 +95,58 @@ USER vscode
 
 ENV SDKMAN_DIR=/home/vscode/.sdkman
 
-RUN curl -s "https://get.sdkman.io?ci=true&rcupdate=false" | bash \
-    && echo '[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"' >> /home/vscode/.bashrc \
-    && echo '[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"' >> /home/vscode/.zshrc \
-    && ssh-keygen -A \
+RUN set -eux; \
+    curl -fsSL --retry 3 \
+        "https://get.sdkman.io?ci=true&rcupdate=false" \
+        -o /tmp/sdkman-installer.sh; \
+    bash /tmp/sdkman-installer.sh; \
+    rm -f /tmp/sdkman-installer.sh; \
+    test -s "${SDKMAN_DIR}/bin/sdkman-init.sh"
 
 # ==================================================
-# Usuário padrão
+# Inicialização do SDKMAN no Bash e Zsh
 # ==================================================
 
-USER root
+RUN set -eux; \
+    printf '\n%s\n' \
+        '# SDKMAN initialization' \
+        'export SDKMAN_DIR="$HOME/.sdkman"' \
+        'if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then' \
+        '    source "$SDKMAN_DIR/bin/sdkman-init.sh"' \
+        'fi' \
+        >> /home/vscode/.bashrc; \
+    printf '\n%s\n' \
+        '# SDKMAN initialization' \
+        'export SDKMAN_DIR="$HOME/.sdkman"' \
+        'if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then' \
+        '    source "$SDKMAN_DIR/bin/sdkman-init.sh"' \
+        'fi' \
+        >> /home/vscode/.zshrc
+
+# ==================================================
+# Verificação do ambiente
+# ==================================================
+
+RUN set -eux; \
+    cat /etc/os-release; \
+    test "$( . /etc/os-release && echo "$ID" )" = "ubuntu"; \
+    command -v apt-get; \
+    python3 --version; \
+    python3 -m venv /tmp/test-venv; \
+    /tmp/test-venv/bin/python --version; \
+    rm -rf /tmp/test-venv; \
+    elixir --version; \
+    emacs --version; \
+    zsh --version; \
+    hx --version; \
+    bash -c 'source "$SDKMAN_DIR/bin/sdkman-init.sh" && sdk version'
+
+# ==================================================
+# Usuário final
+# ==================================================
+
+USER vscode
+
+WORKDIR /workspaces
+
+CMD ["sleep", "infinity"]

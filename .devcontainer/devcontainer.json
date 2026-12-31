@@ -1,18 +1,21 @@
-
 {
-  "name": "My Development Environment",
-  "build": {
-    "dockerfile": "DockerFile"
-  },
-  "features": {
-    "ghcr.io/devcontainers/features/sshd:1": {
-      "version": "latest"
-    }
-  },
-  "customizations": {
-    "vscode": {
-      "extensions": []
-    }
-  },
-  "remoteUser": "vscode"
+    "name": "GitHub Codespaces",
+
+    "build": {
+        "dockerfile": "DockerFile",
+        "context": ".."
+    },
+
+    "customizations": {
+        "vscode": {
+            "settings": {},
+            "extensions": []
+        }
+    },
+
+    "forwardPorts": [],
+
+    "postCreateCommand": "",
+
+    "remoteUser": "vscode"
 }
