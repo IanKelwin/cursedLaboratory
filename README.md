@@ -1,5 +1,5 @@
 # cursedLaboratory
-My enviroment to do tests and studing
+My environment for tests and studying
 
 # Studing
 
