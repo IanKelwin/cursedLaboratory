@@ -61,7 +61,7 @@ ENV SDKMAN_DIR=/home/vscode/.sdkman
 
 RUN curl -s "https://get.sdkman.io?ci=true&rcupdate=false" | bash \
     && echo '[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"' >> /home/vscode/.bashrc \
-    && echo '[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"' >> /home/vscode/.zshrc
+    && echo '[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"' >> /home/vscode/.zshrc \
     && ssh-keygen -A \
 
 # ==================================================
