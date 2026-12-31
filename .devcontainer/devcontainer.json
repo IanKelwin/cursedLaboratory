@@ -1,9 +1,14 @@
+
 {
   "name": "My Development Environment",
   "build": {
     "dockerfile": "DockerFile"
   },
-  "features": {},
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {
+      "version": "latest"
+    }
+  },
   "customizations": {
     "vscode": {
       "extensions": []
